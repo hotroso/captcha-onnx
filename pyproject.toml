@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "captcha-onnx"
-version = "1.0.0"
+version = "1.0.1"
 description = "Lightweight CRNN-CTC captcha OCR library powered by ONNX Runtime with a bundled pre-trained model."
 readme = "README.md"
 license = { file = "LICENSE" }
