@@ -1,0 +1,81 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "captcha-onnx"
+version = "1.0.0"
+description = "Lightweight CRNN-CTC captcha OCR library powered by ONNX Runtime with a bundled pre-trained model."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+authors = [
+    { name = "hotroso" },
+]
+keywords = ["ocr", "captcha", "onnx", "onnxruntime", "crnn", "ctc", "computer-vision"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=1.24.0",
+    "onnxruntime>=1.16.0",
+    "pillow>=10.0.0",
+]
+
+[project.optional-dependencies]
+tensorflow = [
+    "tensorflow>=2.11.0",
+]
+convert = [
+    "h5py>=3.8.0",
+    "onnx>=1.14.0",
+]
+dev = [
+    "build>=1.0.0",
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/hotroso/captcha-onnx"
+Repository = "https://github.com/hotroso/captcha-onnx"
+Issues = "https://github.com/hotroso/captcha-onnx/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/captcha_onnx"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/scripts",
+    "/assets",
+    "/LICENSE",
+    "/README.md",
+    "/pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
