@@ -1,79 +1,130 @@
 # captcha-onnx
 
+**Lightweight, fast Python Captcha OCR library powered by ONNX Runtime — bundled CRNN-CTC model, no TensorFlow or OpenCV required.**
+
+[![PyPI version](https://img.shields.io/pypi/v/captcha-onnx.svg)](https://pypi.org/project/captcha-onnx/)
+[![PyPI downloads](https://img.shields.io/pypi/dm/captcha-onnx.svg)](https://pypi.org/project/captcha-onnx/)
+[![Python versions](https://img.shields.io/pypi/pyversions/captcha-onnx.svg)](https://pypi.org/project/captcha-onnx/)
 [![CI](https://github.com/hotroso/captcha-onnx/actions/workflows/ci.yml/badge.svg)](https://github.com/hotroso/captcha-onnx/actions/workflows/ci.yml)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/hotroso/captcha-onnx/blob/main/LICENSE)
 
-Lightweight, fast Python OCR library for reading fixed-alphabet alphanumeric captcha images using a bundled CRNN-CTC model powered by **ONNX Runtime** — **no TensorFlow or OpenCV required**.
+`captcha-onnx` is an open-source, offline Python OCR library for recognizing fixed-alphabet alphanumeric captcha images using a pre-trained **CRNN + CTC** deep learning model exported to **ONNX**. It ships with a 1.7 MB model bundled directly inside the package and runs in milliseconds on CPU with only `onnxruntime`, `numpy`, and `pillow`.
 
-## Features
+---
 
-- **Zero-config, bundled model**: Ships with a pre-trained 1.7 MB ONNX model (`default.onnx`) ready to use immediately after `pip install`.
-- **Lightweight & fast**: Only depends on `onnxruntime`, `numpy`, and `pillow` (works on Python 3.10–3.13 across Linux, macOS, and Windows).
-- **Flexible inputs**: Accepts file paths (`str` / `Path`), raw `bytes` / `bytearray`, binary file streams (`BytesIO`), `PIL.Image.Image`, and `numpy.ndarray` directly in memory (no temporary files on disk).
-- **Batch inference & confidence scores**: Run multiple images in a single forward pass and inspect per-character confidence scores.
-- **Extensible**: Bring your own custom `.onnx` model and character set, or load legacy Keras `.h5` / `.keras` models via the optional `[tensorflow]` extra.
+## Sample Predictions
+
+| Captcha Image | Predicted Text | Confidence |
+| --- | :---: | :---: |
+| ![2ABJNN](https://raw.githubusercontent.com/hotroso/captcha-onnx/main/assets/2ABJNN.png) | `2ABJNN` | `98.4%` |
+| ![2B87DN](https://raw.githubusercontent.com/hotroso/captcha-onnx/main/assets/2B87DN.png) | `2B87DN` | `90.6%` |
+| ![2BENRW](https://raw.githubusercontent.com/hotroso/captcha-onnx/main/assets/2BENRW.png) | `2BENRW` | `98.9%` |
+| ![2BFZBG](https://raw.githubusercontent.com/hotroso/captcha-onnx/main/assets/2BFZBG.png) | `2BFZBG` | `97.9%` |
+| ![2C7WKD](https://raw.githubusercontent.com/hotroso/captcha-onnx/main/assets/2C7WKD.png) | `2C7WKD` | `99.6%` |
+
+---
+
+## Why `captcha-onnx`?
+
+| Feature | `captcha-onnx` (ONNX Runtime) | Traditional TensorFlow + OpenCV |
+| --- | --- | --- |
+| **Core dependencies** | `onnxruntime`, `numpy`, `pillow` | `tensorflow` (~1 GB), `opencv-python` |
+| **Bundled model** | Ready out of the box (`default.onnx`, 1.7 MB) | Manual model download & path setup |
+| **Disk I/O** | 100% in-memory (`bytes`, `BytesIO`, `PIL`, `ndarray`) | Often writes temp files to disk |
+| **Batch inference** | Native single forward pass (`predict_batch`) | Usually loops image-by-image |
+| **Offline & free** | Runs locally on CPU/GPU, zero external API calls | Local or cloud |
+| **Python support** | Python 3.10 – 3.13 (Linux, macOS, Windows) | Often pinned to older Python/TF versions |
+
+---
 
 ## Installation
+
+Install from [PyPI](https://pypi.org/project/captcha-onnx/):
 
 ```bash
 pip install captcha-onnx
 ```
 
-Install from GitHub:
+Or with [`uv`](https://docs.astral.sh/uv/):
 
 ```bash
-pip install git+https://github.com/hotroso/captcha-onnx.git
+uv add captcha-onnx
 ```
 
-Optional extras:
+### Optional Extras
 
 ```bash
-# Support loading legacy Keras .h5 / .keras models directly
+# Load legacy Keras .h5 / .keras models directly
 pip install "captcha-onnx[tensorflow]"
 
-# Tools for converting Keras CRNN .h5 models to .onnx
+# Convert custom Keras CRNN .h5 models to lightweight .onnx
 pip install "captcha-onnx[convert]"
 ```
 
+---
+
 ## Quick Start
 
-### One-line prediction
+### 1. One-line OCR prediction
 
 ```python
 import captcha_onnx
 
-# From a file path
+# From a file path (str or pathlib.Path)
 text = captcha_onnx.predict("assets/2ABJNN.png")
 print(text)  # '2ABJNN'
-
-# From raw bytes (e.g. downloaded image or HTTP upload)
-with open("assets/2C7WKD.png", "rb") as f:
-    text = captcha_onnx.predict(f.read())
-print(text)  # '2C7WKD'
-
-# Batch prediction
-texts = captcha_onnx.predict_batch(["assets/2ABJNN.png", "assets/2BENRW.png"])
-print(texts)  # ['2ABJNN', '2BENRW']
 ```
 
-### Confidence scores & reusable recognizer
+### 2. In-memory bytes, `BytesIO`, `PIL.Image`, or `numpy.ndarray`
+
+No temporary files needed — pass image bytes directly from HTTP requests, web apps, or memory buffers:
 
 ```python
+import io
 from PIL import Image
+import captcha_onnx
+
+raw_bytes = open("assets/2C7WKD.png", "rb").read()
+
+# All of these produce '2C7WKD'
+captcha_onnx.predict(raw_bytes)
+captcha_onnx.predict(io.BytesIO(raw_bytes))
+captcha_onnx.predict(Image.open("assets/2C7WKD.png"))
+```
+
+### 3. Confidence scores & reusable recognizer
+
+```python
 from captcha_onnx import CaptchaOCR
 
 ocr = CaptchaOCR()
-
-img = Image.open("assets/2C7WKD.png")
-result = ocr.predict_result(img)
+result = ocr.predict_result("assets/2C7WKD.png")
 
 print(result.text)              # '2C7WKD'
-print(result.confidence)        # ~0.996
+print(result.confidence)        # 0.9957
 print(result.char_confidences)  # per-character probabilities
 ```
 
-### Custom ONNX or Keras model
+### 4. Batch inference
+
+Process multiple images in a single ONNX forward pass:
+
+```python
+import captcha_onnx
+
+texts = captcha_onnx.predict_batch([
+    "assets/2ABJNN.png",
+    "assets/2BENRW.png",
+    "assets/2C7WKD.png",
+])
+print(texts)  # ['2ABJNN', '2BENRW', '2C7WKD']
+```
+
+---
+
+## Using Custom Models & GPU Acceleration
+
+`captcha-onnx` supports custom ONNX CRNN-CTC models, custom character alphabets, GPU execution providers (e.g. CUDA / CoreML), and legacy Keras `.h5`/`.keras` models:
 
 ```python
 from captcha_onnx import CaptchaOCR, OCRConfig
@@ -85,59 +136,83 @@ config = OCRConfig(
     trim_end=0,
 )
 
-# Custom ONNX model (also supports GPU providers such as CUDAExecutionProvider)
+# Custom ONNX model with optional GPU acceleration
 ocr = CaptchaOCR(
-    model_path="path/to/my_model.onnx",
+    model_path="path/to/custom_model.onnx",
     config=config,
-    providers=["CPUExecutionProvider"],
+    providers=["CUDAExecutionProvider", "CPUExecutionProvider"],
 )
 
-# Or load a Keras .h5 / .keras model (requires `pip install captcha-onnx[tensorflow]`)
-tf_ocr = CaptchaOCR(model_path="path/to/my_model.h5", config=config)
+# Legacy Keras .h5 / .keras model (requires `pip install "captcha-onnx[tensorflow]"`)
+tf_ocr = CaptchaOCR(model_path="path/to/custom_model.h5", config=config)
 ```
+
+### Convert a Keras CRNN `.h5` Model to ONNX
+
+Export a Keras CRNN-CTC `.h5` checkpoint to `.onnx` without installing TensorFlow:
+
+```bash
+pip install "captcha-onnx[convert]"
+python scripts/convert_h5_to_onnx.py --input model.h5 --output model.onnx
+```
+
+---
+
+## API Reference
+
+| Symbol | Description |
+| --- | --- |
+| `captcha_onnx.predict(image)` | Recognize text from a single image using the cached default recognizer. |
+| `captcha_onnx.predict_result(image)` | Return a `PredictionResult(text, confidence, char_confidences)`. |
+| `captcha_onnx.predict_batch(images)` | Recognize a sequence of images in a single batch forward pass. |
+| `captcha_onnx.predict_batch_results(images)` | Batch variant returning `list[PredictionResult]`. |
+| `CaptchaOCR(model_path=None, config=None, backend=None, providers=None)` | Configurable recognizer class (supports custom `.onnx`, `.h5`/`.keras`, or custom `InferenceBackend`). |
+| `OCRConfig(characters, image_width, image_height, blank_index, trim_end, transpose_image)` | Immutable preprocessing and CTC decoding configuration. |
+| `CaptchaOCRError` | Base exception (`ModelLoadError`, `ImageLoadError`, `BackendNotInstalledError`). |
+
+---
 
 ## Default Model Specifications
 
 | Property | Value |
 | --- | --- |
-| Architecture | 2-layer CNN + 2-layer Bidirectional LSTM + CTC |
-| Format | ONNX (`opset 17`, dynamic batch size, ~1.7 MB) |
-| Input size | `200 × 40` grayscale (`float32` normalized to `[0, 1]`) |
-| Character set (29 chars) | `2356789ABCDEFGHJKMNPQRSTVWXYZ` |
+| **Architecture** | 2× Conv2D + MaxPooling2D → Dense → 2× Bidirectional LSTM → Softmax + CTC |
+| **Model format** | ONNX (`opset 17`, dynamic batch size, `1.71 MB`) |
+| **Input tensor** | `[batch, 200, 40, 1]` (`float32`, grayscale normalized to `[0, 1]`) |
+| **Character set (29 chars)** | `2356789ABCDEFGHJKMNPQRSTVWXYZ` |
 
-## Converting a Keras `.h5` Model to ONNX
+---
 
-If you train a new CRNN-CTC model with the same architecture and want to export it to lightweight ONNX without TensorFlow:
+## FAQ
 
-```bash
-pip install "captcha-onnx[convert]"
-python scripts/convert_h5_to_onnx.py --input my_model.h5 --output my_model.onnx
-```
+**Does `captcha-onnx` require internet access or API keys?**
+No. Inference runs 100% locally and offline using the bundled ONNX model.
+
+**Can I run inference on GPU?**
+Yes. Install `onnxruntime-gpu` and pass `providers=["CUDAExecutionProvider", "CPUExecutionProvider"]` to `CaptchaOCR(...)`.
+
+**What image formats are supported?**
+Any format readable by Pillow (`PNG`, `JPEG`, `BMP`, `WEBP`, `GIF`, etc.), as well as `PIL.Image.Image` and 2D/3D `numpy.ndarray` objects.
+
+---
 
 ## Development
 
 ```bash
 git clone https://github.com/hotroso/captcha-onnx.git
 cd captcha-onnx
-pip install -e ".[dev]"
+pip install -e ".[dev,convert]"
 
-# Run unit tests
+# Run tests
 pytest
 
-# Lint code
+# Lint with Ruff
 ruff check src tests scripts
 
 # Build sdist & wheel
 python -m build
 ```
 
-## Publishing to PyPI
-
-This repository includes a Trusted Publishing workflow at `.github/workflows/publish.yml`.
-1. Configure a Trusted Publisher on PyPI for `hotroso/captcha-onnx` (`publish.yml`, environment `pypi`).
-2. Bump `version` in `pyproject.toml` and `src/captcha_onnx/__init__.py`.
-3. Create and publish a GitHub Release — the workflow builds and uploads the wheel & sdist automatically.
-
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+Released under the [MIT License](LICENSE). Copyright © [hotroso](https://github.com/hotroso).
