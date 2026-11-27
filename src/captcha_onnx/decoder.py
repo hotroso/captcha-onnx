@@ -37,12 +37,12 @@ def decode_ctc_greedy(
     best_scores = np.max(probs, axis=-1)
 
     results: list[PredictionResult] = []
-    for seq_indices, seq_scores in zip(best_indices, best_scores):
+    for seq_indices, seq_scores in zip(best_indices, best_scores, strict=True):
         chars: list[str] = []
         char_confs: list[float] = []
         prev_idx: int = -1
 
-        for raw_idx, raw_score in zip(seq_indices, seq_scores):
+        for raw_idx, raw_score in zip(seq_indices, seq_scores, strict=True):
             idx = int(raw_idx)
             score = float(raw_score)
 

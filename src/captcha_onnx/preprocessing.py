@@ -6,7 +6,7 @@ import io
 import os
 from collections.abc import Sequence
 from pathlib import Path
-from typing import BinaryIO, Union
+from typing import BinaryIO
 
 import numpy as np
 from PIL import Image, UnidentifiedImageError
@@ -14,15 +14,15 @@ from PIL import Image, UnidentifiedImageError
 from captcha_onnx.config import OCRConfig
 from captcha_onnx.exceptions import ImageLoadError
 
-ImageInput = Union[
-    str,
-    os.PathLike[str],
-    bytes,
-    bytearray,
-    BinaryIO,
-    Image.Image,
-    np.ndarray,
-]
+ImageInput = (
+    str
+    | os.PathLike[str]
+    | bytes
+    | bytearray
+    | BinaryIO
+    | Image.Image
+    | np.ndarray
+)
 
 
 def _array_to_pil_grayscale(arr: np.ndarray) -> Image.Image:

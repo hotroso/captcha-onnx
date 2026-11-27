@@ -1,7 +1,7 @@
 # captcha-onnx
 
 [![CI](https://github.com/hotroso/captcha-onnx/actions/workflows/ci.yml/badge.svg)](https://github.com/hotroso/captcha-onnx/actions/workflows/ci.yml)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Lightweight, fast Python OCR library for reading fixed-alphabet alphanumeric captcha images using a bundled CRNN-CTC model powered by **ONNX Runtime** — **no TensorFlow or OpenCV required**.
@@ -9,7 +9,7 @@ Lightweight, fast Python OCR library for reading fixed-alphabet alphanumeric cap
 ## Features
 
 - **Zero-config, bundled model**: Ships with a pre-trained 1.7 MB ONNX model (`default.onnx`) ready to use immediately after `pip install`.
-- **Lightweight & fast**: Only depends on `onnxruntime`, `numpy`, and `pillow` (works on Python 3.9–3.13 across Linux, macOS, and Windows).
+- **Lightweight & fast**: Only depends on `onnxruntime`, `numpy`, and `pillow` (works on Python 3.10–3.13 across Linux, macOS, and Windows).
 - **Flexible inputs**: Accepts file paths (`str` / `Path`), raw `bytes` / `bytearray`, binary file streams (`BytesIO`), `PIL.Image.Image`, and `numpy.ndarray` directly in memory (no temporary files on disk).
 - **Batch inference & confidence scores**: Run multiple images in a single forward pass and inspect per-character confidence scores.
 - **Extensible**: Bring your own custom `.onnx` model and character set, or load legacy Keras `.h5` / `.keras` models via the optional `[tensorflow]` extra.
